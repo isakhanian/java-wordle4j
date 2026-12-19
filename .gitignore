@@ -36,4 +36,7 @@ build/
 .vscode/
 
 ### Mac OS ###
+.DS_Storewordle.log
+
+wordle.log
 .DS_Store
