@@ -12,11 +12,10 @@ import java.util.Set;
 public class WordleDictionary {
     private final List<String> words = new ArrayList<>();
     private final Set<String> wordSet = new HashSet<>();
-    private final PrintWriter log;
     private final Random random = new Random();
+    static final int WORD_LENGTH = 5;
 
     public WordleDictionary(List<String> sourceWords, PrintWriter log) {
-        this.log = log;
         for (String word : sourceWords) {
             String normalized = normalize(word);
             if (isFiveLetterWord(normalized) && wordSet.add(normalized)) {
@@ -24,7 +23,7 @@ public class WordleDictionary {
             }
         }
         if (words.isEmpty()) {
-            throw new IllegalStateException("В словаре нет подходящих пятибуквенных слов");
+            throw new EmptyDictionaryException("В словаре нет подходящих пятибуквенных слов");
         }
         log.println("Словарь подготовлен: " + words.size() + " слов");
     }
@@ -34,7 +33,7 @@ public class WordleDictionary {
     }
 
     public static boolean isFiveLetterWord(String word) {
-        if (word.length() != 5) {
+        if (word.length() != WORD_LENGTH) {
             return false;
         }
         for (int i = 0; i < word.length(); i++) {

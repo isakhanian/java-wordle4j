@@ -6,10 +6,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import static ru.yandex.practicum.WordleDictionary.WORD_LENGTH;
 
 public class WordleGame {
+
+    private static final int MAX_STEPS = 6;
+    private static final char CORRECT = '+';
+    private static final char MISPLACED = '^';
+    private static final char ABSENT = '-';
+
     private final String answer;
-    private int steps = 6;
+    private int steps = MAX_STEPS;
     private final WordleDictionary dictionary;
     private final PrintWriter log;
     private final List<String> enteredWords = new ArrayList<>();
@@ -30,6 +37,9 @@ public class WordleGame {
         if (isOver()) {
             throw new IllegalStateException("Игра уже закончилась");
         }
+
+        steps--;
+
         if (input == null) {
             throw new InvalidWordException("Введите слово из пяти русских букв");
         }
@@ -45,9 +55,10 @@ public class WordleGame {
         String feedback = compareWords(word, answer);
         enteredWords.add(word);
         results.add(feedback);
-        steps--;
         won = word.equals(answer);
-        log.println("Ход: " + word + ", ответ: " + feedback + ", осталось попыток: " + steps);
+        log.println(String.format(
+        "Ход: %s, ответ: %s, осталось попыток: %d",
+        word, feedback, steps));
         return feedback;
     }
 
@@ -78,29 +89,33 @@ public class WordleGame {
     }
 
     public static String compareWords(String guess, String answer) {
-        StringBuilder feedback = new StringBuilder("-----");
-        boolean[] used = new boolean[5];
+    StringBuilder feedback = new StringBuilder(
+            String.valueOf(ABSENT).repeat(WORD_LENGTH));
+    boolean[] used = new boolean[WORD_LENGTH];
 
-        for (int i = 0; i < 5; i++) {
-            if (guess.charAt(i) == answer.charAt(i)) {
-                feedback.setCharAt(i, '+');
-                used[i] = true;
-            }
+    for (int i = 0; i < WORD_LENGTH; i++) {
+        if (guess.charAt(i) == answer.charAt(i)) {
+            feedback.setCharAt(i, CORRECT);
+            used[i] = true;
         }
-        for (int i = 0; i < 5; i++) {
-            if (feedback.charAt(i) == '+') {
-                continue;
-            }
-            for (int j = 0; j < 5; j++) {
-                if (!used[j] && guess.charAt(i) == answer.charAt(j)) {
-                    feedback.setCharAt(i, '^');
-                    used[j] = true;
-                    break;
-                }
-            }
-        }
-        return feedback.toString();
     }
+
+    for (int i = 0; i < WORD_LENGTH; i++) {
+        if (feedback.charAt(i) == CORRECT) {
+            continue;
+        }
+
+        for (int j = 0; j < WORD_LENGTH; j++) {
+            if (!used[j] && guess.charAt(i) == answer.charAt(j)) {
+                feedback.setCharAt(i, MISPLACED);
+                used[j] = true;
+                break;
+            }
+        }
+    }
+
+    return feedback.toString();
+}
 
     public int getRemainingSteps() {
         return steps;

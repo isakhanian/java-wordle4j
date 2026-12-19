@@ -64,13 +64,20 @@ class WordleTest {
     }
 
     @Test
-    void invalidWordsDoNotUseAttempts() {
-        WordleDictionary dictionary = new WordleDictionary(List.of("кошка"), testLog());
+    void invalidWordsUseAttempts() {
+        WordleDictionary dictionary = new WordleDictionary(
+                List.of("кошка"), testLog());
+
         WordleGame game = new WordleGame(dictionary, testLog());
-        assertThrows(InvalidWordException.class, () -> game.guess("abc"));
-        assertThrows(WordNotFoundInDictionary.class, () -> game.guess("пицца"));
-        assertEquals(6, game.getRemainingSteps());
-    }
+
+        assertThrows(InvalidWordException.class,
+                () -> game.guess("abc"));
+        assertEquals(5, game.getRemainingSteps());
+
+        assertThrows(WordNotFoundInDictionary.class,
+                () -> game.guess("пицца"));
+        assertEquals(4, game.getRemainingSteps());
+}
 
     @Test
     void hintsAreNotRepeated() throws Exception {
@@ -83,7 +90,26 @@ class WordleTest {
 
     @Test
     void emptyDictionaryCannotStart() {
-        assertThrows(IllegalStateException.class,
-                () -> new WordleDictionary(List.of("кот", "собака"), testLog()));
-    }
+        assertThrows(EmptyDictionaryException.class,
+            () -> new WordleDictionary(
+                    List.of("кот", "собака"), testLog()));
+}
+
+    @Test
+    void invalidWordsCanEndGame() {
+        WordleDictionary dictionary = new WordleDictionary(
+                List.of("кошка"), testLog());
+
+        WordleGame game = new WordleGame(dictionary, testLog());
+
+        for (int i = 0; i < 6; i++) {
+            assertThrows(InvalidWordException.class,
+                    () -> game.guess("кот"));
+        }
+
+        assertEquals(0, game.getRemainingSteps());
+        assertTrue(game.isOver());
+        assertFalse(game.isWon());
+}
+
 }

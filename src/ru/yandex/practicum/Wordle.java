@@ -8,21 +8,22 @@ import java.util.Scanner;
 
 public class Wordle {
     public static void main(String[] args) {
-        try (PrintWriter log = new PrintWriter(
-                new FileWriter("wordle.log", StandardCharsets.UTF_8))) {
-            try {
-                WordleDictionaryLoader loader = new WordleDictionaryLoader(log);
-                WordleDictionary dictionary = loader.load("words_ru.txt");
-                WordleGame game = new WordleGame(dictionary, log);
-                play(game);
-            } catch (Exception exception) {
-                exception.printStackTrace(log);
-                log.flush();
-            }
-        } catch (IOException exception) {
-            System.err.println("Не удалось создать лог-файл: " + exception.getMessage());
+    try (PrintWriter log = new PrintWriter(
+            new FileWriter("wordle.log", StandardCharsets.UTF_8))) {
+        try {
+            WordleDictionaryLoader loader = new WordleDictionaryLoader(log);
+            WordleDictionary dictionary = loader.load("words_ru.txt");
+            WordleGame game = new WordleGame(dictionary, log);
+            play(game);
+        } catch (IOException | EmptyDictionaryException exception) {
+            System.err.println(exception.getMessage());
+            exception.printStackTrace(log);
         }
+    } catch (IOException exception) {
+        System.err.println("Не удалось создать лог-файл: "
+                + exception.getMessage());
     }
+}
 
     private static void play(WordleGame game) {
         Scanner scanner = new Scanner(System.in);
